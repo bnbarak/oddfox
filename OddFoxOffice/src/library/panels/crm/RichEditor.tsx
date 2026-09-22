@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { Placeholder } from "@tiptap/extensions";
+import Placeholder from "@tiptap/extensions/placeholder";
 
 /* The composer's editor: what you see is the message the recipient gets.
 

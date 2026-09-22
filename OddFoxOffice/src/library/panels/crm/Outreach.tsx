@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Section, Grid, Cell as GridCell, Stat, Note, H1, Chip, Logo } from "../../../ui";
 import {
   cancelSend, runTick, sendNow, useCampaigns, useThreads, useHeatmap, useOutreachStatus, useQueue,
-  useReplies, useTracking,
+  useReplies, useTracking, putOutreachConfig,
   type Cell, type HeatRow, type Thread,
 } from "../../../lib/outreachStore";
 import { AccountLink } from "./links";
@@ -113,6 +113,20 @@ export function CrmOutreach() {
       setSaid(`${r.due} due, ${r.scheduled} scheduled, ${r.replies} replies in, ` +
               `${r.events} events, ${r.ms}ms${r.blocked.length ? ` — blocked: ${r.blocked.join(", ")}` : ""}`);
       await Promise.all([queue.reload(), map.reload(), replies.reload(), status.reload()]);
+    } catch (e) {
+      setSaid(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const toggleAutoFollowups = async () => {
+    if (!s) return;
+    setBusy("auto-followups");
+    try {
+      await putOutreachConfig({ auto_followups: !s.auto_followups });
+      setSaid(s.auto_followups ? "follow-ups now require approval" : "auto follow-ups enabled");
+      await status.reload();
     } catch (e) {
       setSaid(e instanceof Error ? e.message : String(e));
     } finally {
@@ -394,9 +408,15 @@ export function CrmOutreach() {
           ) : (
             <span className="of-note">no heartbeat has run yet</span>
           )}
-          {s && <Chip tone={s.auto_followups ? "cool" : ""}>
-            {s.auto_followups ? "auto follow-ups on" : "follow-ups need a person"}
-          </Chip>}
+          {s && (
+            <button className="of-facet__b" disabled={busy !== null}
+                    onClick={() => void toggleAutoFollowups()}
+                    title={s.auto_followups ? "disable auto follow-ups" : "enable auto follow-ups"}>
+              <Chip tone={s.auto_followups ? "cool" : ""}>
+                {busy === "auto-followups" ? "…" : s.auto_followups ? "auto follow-ups on" : "follow-ups need a person"}
+              </Chip>
+            </button>
+          )}
         </div>
       </Section>
       {/* Campaign first, person on top of it: clicking a name in the campaign
