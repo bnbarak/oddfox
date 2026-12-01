@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /brief
-Disallow: /assets/d/
-
-Sitemap: https://seaworth.ai/sitemap.xml
