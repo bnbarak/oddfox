@@ -1,24 +1,15 @@
-# Odd Fox / Seaworth — archived
+# oddfox
 
-This project was shut down on 2026-11-30. All code has been removed from `main`.
+This repository is empty for now, ready for the next project.
 
-**The full history is intact.** The last working state is tagged:
+The previous project's code and full history are preserved at the tag
+`archive/2026-11-30` (`git checkout archive/2026-11-30`); its branches are
+still on `origin`.
 
-```
-git checkout archive/2026-11-30
-```
+## Standards carried over
 
-Every feature branch is still on `origin` as well.
-
-## What was torn down
-
-- Cloud Run `seaworth-crm-server`, the `seaworth-crm-heartbeat` scheduler, and Firestore in `maine-507401`
-- Firebase Hosting sites `seaworth`, `seaworth-office`, `seaworth-unsubscribe` (maine) and `oddfox-office` (biofenix)
-- Custom domains detached from Firebase: oddfox.ai, www.oddfox.ai, seaworth.ai, office.oddfox.ai, office.seaworth.ai, unsubscribe.seaworth.ai
-- The GitHub deploy identity (`github-pool`, `gh-deployer`) and build artifacts
-
-## What was kept, for reuse
-
-- All domains and their DNS: seaworth.ai (Squarespace); seaworth.io, theseaworth.com, seaworthhq.com, tryseaworth.com, splitbasis.app, splitbasis.com (Cloud DNS in `costseg-507001`)
-- Resend account and its verified sending domains
-- Secrets in `maine-507401` Secret Manager: `RESEND_API_KEY`, `APOLLO_API_KEY`, `GOOGLE_API_KEY`, `seaworth-unsubscribe-secret`
+- [HOW_TO_WRITE_GOOD_CODE.md](HOW_TO_WRITE_GOOD_CODE.md): structure, naming,
+  styling and animation conventions for React + TypeScript front ends
+- [.claude/skills/worktree-workflow](.claude/skills/worktree-workflow/SKILL.md):
+  one worktree and one branch per agent, `main` is nobody's workspace, land
+  every change through a PR
