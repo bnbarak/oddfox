@@ -1,0 +1,174 @@
+<!--page {
+ "title": "Check your financing fit | oddfox",
+ "h1": "Check your fit",
+ "description": "Answer six questions and see which kind of business financing fits: revenue-based financing, a term loan, a line of credit or purchase financing. No credit pull to check.",
+ "path": "/apply",
+ "crumbs": []
+} -->
+<section class="band">
+ <div class="wrap flow">
+  {{crumbs}}
+  <ol class="progress" id="progress" aria-label="Progress"><li class="on">The job</li><li>Your business</li><li>Credit</li><li>Your match</li></ol>
+
+  <form id="fit" novalidate>
+   <fieldset data-step="0">
+    <legend>What is the money for?</legend>
+    <div class="choices" role="radiogroup" aria-label="Use of funds">
+     <label><input type="radio" name="use" value="equipment">Equipment or a vehicle</label>
+     <label><input type="radio" name="use" value="gap">Payroll, stock or a slow month</label>
+     <label><input type="radio" name="use" value="project">Renovation or expansion</label>
+     <label><input type="radio" name="use" value="cushion">A standing cash cushion</label>
+     <label><input type="radio" name="use" value="refi">Paying off an advance</label>
+    </div>
+    <div><label for="amount">How much do you need?</label>
+     <select id="amount" name="amount"><option value="">Choose an amount</option><option value="10000">Under $15,000</option><option value="30000">$15,000 – $50,000</option><option value="100000">$50,000 – $150,000</option><option value="250000">$150,000 – $500,000</option></select></div>
+    <p class="err" hidden>Choose what the money is for and how much you need.</p>
+    <div class="nav-row"><span></span><button class="btn" type="button" data-next><span>Next</span></button></div>
+   </fieldset>
+
+   <fieldset data-step="1" hidden>
+    <legend>About your business</legend>
+    <div><label for="industry">Industry</label>
+     <select id="industry" name="industry"><option value="">Choose one</option><option value="restaurant">Restaurant, café, bar or food truck</option><option value="trades">HVAC, plumbing or electrical</option><option value="construction">Other construction or trades</option><option value="retail">Retail or e-commerce</option><option value="services">Professional or personal services</option><option value="other">Something else</option></select></div>
+    <div><label for="revenue">Average monthly revenue (last 3 months)</label>
+     <select id="revenue" name="revenue"><option value="">Choose a range</option><option value="8000">Under $10,000</option><option value="25000">$10,000 – $40,000</option><option value="70000">$40,000 – $100,000</option><option value="150000">Over $100,000</option></select></div>
+    <div><label for="tib">Time in business</label>
+     <select id="tib" name="tib"><option value="">Choose a range</option><option value="3">Under 6 months</option><option value="9">6 – 12 months</option><option value="24">1 – 3 years</option><option value="60">Over 3 years</option></select></div>
+    <p class="err" hidden>Answer all three to continue.</p>
+    <div class="nav-row"><button class="btn ghost" type="button" data-back><span>Back</span></button><button class="btn" type="button" data-next><span>Next</span></button></div>
+   </fieldset>
+
+   <fieldset data-step="2" hidden>
+    <legend>Roughly, what is the owner's credit score?</legend>
+    <p class="soft" style="margin:0">A range is enough. We don't pull your credit to show your match.</p>
+    <div class="choices" role="radiogroup" aria-label="Credit range">
+     <label><input type="radio" name="credit" value="520">Under 550</label>
+     <label><input type="radio" name="credit" value="575">550 – 599</label>
+     <label><input type="radio" name="credit" value="625">600 – 649</label>
+     <label><input type="radio" name="credit" value="675">650 – 699</label>
+     <label><input type="radio" name="credit" value="720">700 or higher</label>
+     <label><input type="radio" name="credit" value="600">Not sure</label>
+    </div>
+    <p class="err" hidden>Choose a range, or "Not sure".</p>
+    <div class="nav-row"><button class="btn ghost" type="button" data-back><span>Back</span></button><button class="btn" type="button" data-next><span>See my match</span></button></div>
+   </fieldset>
+
+   <fieldset data-step="3" hidden>
+    <legend>Your match sheet</legend>
+    <div class="sheet" id="sheet" aria-live="polite"></div>
+    <p class="small soft" style="margin:0">Ranked on typical market minimums and what the money is for. Not an offer or a credit decision; funders decide after reviewing your business.</p>
+
+    <h2 style="font-size:24px;margin:16px 0 0">Get offers for your best fit</h2>
+    <div class="quick" style="margin:0;max-width:none">
+     <div class="full"><label for="biz">Business name</label><input id="biz" name="business" autocomplete="organization"></div>
+     <div><label for="name">Your name</label><input id="name" name="name" autocomplete="name"></div>
+     <div><label for="state">State</label><select id="state" name="state"><option value="">Choose</option><option>California</option><option>Florida</option><option>New York</option><option>Texas</option><option>Other</option></select></div>
+     <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div>
+     <div><label for="phone">Mobile phone</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+    </div>
+    <label class="check"><input type="checkbox" name="consent" value="v0-draft"><span>I agree that oddfox may contact me about business financing by phone, text and email, including by automated means, at the number and address above. Consent is not a condition of getting financing. Message and data rates may apply. Reply STOP to opt out. [Consent text v0, draft: pending legal review]</span></label>
+    <p class="small soft" style="margin:0">oddfox is a broker, not a lender. When you continue, we share your details with funders that offer your best-fit product, and they may check your credit. We tell you before any funder runs a hard credit check. Business purposes only.</p>
+    <p class="err" hidden>Fill in your details to continue.</p>
+    <div class="nav-row"><button class="btn ghost" type="button" data-back><span>Back</span></button><button class="btn" type="submit"><span>Get my offers</span></button></div>
+   </fieldset>
+
+   <div data-step="4" hidden>
+    <h2>Thanks. This is a mock.</h2>
+    <p class="lede">Nothing was sent. On the live site, an oddfox specialist would confirm your details and ask for bank statements, then go to funders for your best-fit product.</p>
+    <a class="btn ghost" href="@index">Back to the home page</a>
+   </div>
+  </form>
+ </div>
+</section>
+
+<script>
+(function () {
+  var form = document.getElementById('fit');
+  var steps = form.querySelectorAll('[data-step]');
+  var bar = document.getElementById('progress').children;
+  var at = 0;
+
+  // Prefill from the home page quick check.
+  try {
+    var saved = JSON.parse(sessionStorage.getItem('oddfox-check') || '{}');
+    Object.keys(saved).forEach(function (k) {
+      var el = form.elements[k];
+      if (!el) return;
+      if (el.length && el[0] && el[0].type === 'radio') {
+        Array.prototype.forEach.call(el, function (r) { r.checked = r.value === saved[k]; });
+      } else { el.value = saved[k]; }
+    });
+  } catch (_) {}
+
+  var need = [['use', 'amount'], ['industry', 'revenue', 'tib'], ['credit'], ['business', 'name', 'email', 'phone', 'state']];
+  function val(k) { var el = form.elements[k]; return el ? (el.value || '') : ''; }
+  function valid(i) { return need[i].every(function (k) { return val(k).trim() !== ''; }); }
+
+  function show(i) {
+    steps.forEach(function (s, n) { s.hidden = n !== i; });
+    Array.prototype.forEach.call(bar, function (li, n) { li.className = n <= i ? 'on' : ''; });
+    at = i;
+    if (i === 3) render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function next() {
+    var err = steps[at].querySelector('.err');
+    if (!valid(at)) { if (err) err.hidden = false; return; }
+    if (err) err.hidden = true;
+    show(at + 1);
+  }
+  form.addEventListener('click', function (e) {
+    if (e.target.closest('[data-next]')) next();
+    if (e.target.closest('[data-back]')) show(at - 1);
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (at <= 3) next();
+  });
+
+  // Deterministic ranking: typical minimums gate eligibility; the job sets fit.
+  var P = {
+    rbf: { name: 'Revenue-based financing', min: { tib: 6, rev: 10000, credit: 500 } },
+    term: { name: 'Term loan', min: { tib: 12, rev: 8334, credit: 600 } },
+    loc: { name: 'Line of credit', min: { tib: 12, rev: 10000, credit: 625 } },
+    buy: { name: 'Purchase financing', min: { tib: 6, rev: 0, credit: 600 } }
+  };
+  var FIT = {
+    equipment: { buy: 3, term: 2, loc: 1, rbf: 0 },
+    gap: { loc: 3, rbf: 2, term: 1, buy: 0 },
+    project: { term: 3, loc: 1, buy: 1, rbf: 1 },
+    cushion: { loc: 3, term: 1, rbf: 0, buy: 0 },
+    refi: { term: 3, loc: 1, rbf: 0, buy: 0 }
+  };
+  var WHY = {
+    equipment: { buy: 'What you buy secures it, so it is usually cheapest, with payments over its working life.', term: 'Fixed payments work if the vendor cannot use an equipment funder.', loc: 'Works, but uses up the cushion you keep for slow weeks.', rbf: 'Fast, but the most expensive way to pay for something that lasts years.' },
+    gap: { loc: 'Draw what the gap needs, repay when sales recover, use it again.', rbf: 'Fast and follows your sales. Keep it small and short.', term: 'Charges on the full amount, even in weeks you don\'t need it.', buy: 'Only for equipment, vehicles or stock.' },
+    project: { term: 'A defined project with a payoff date fits a fixed payment.', loc: 'Possible for smaller projects you fund in stages.', buy: 'Use it for the equipment part of the project.', rbf: 'Too short and costly for a project that pays back over years.' },
+    cushion: { loc: 'A limit on standby costs nothing until you draw.', term: 'You pay on money that sits unused.', rbf: 'Costly to hold as a cushion.', buy: 'Only for equipment, vehicles or stock.' },
+    refi: { term: 'One fixed payment can replace daily debits, if the total cost is lower.', loc: 'Can help, but rarely large enough to clear an advance.', rbf: 'Another advance on top of one is the riskiest choice.', buy: 'Only for equipment, vehicles or stock.' }
+  };
+  var LABEL = ['Poor fit', 'Possible', 'Good fit', 'Best fit'];
+
+  function render() {
+    var tib = +val('tib'), rev = +val('revenue'), credit = +val('credit'), use = val('use');
+    var rows = Object.keys(P).map(function (k) {
+      var m = P[k].min, gaps = [];
+      if (tib < m.tib) gaps.push(m.tib >= 12 ? '1+ year in business' : '6+ months in business');
+      if (rev < m.rev) gaps.push(k === 'term' ? 'about $100K+ a year in revenue' : 'about $10K+ a month in revenue');
+      if (credit < m.credit) gaps.push(m.credit + '+ credit');
+      return { k: k, score: FIT[use][k], ok: gaps.length === 0, gaps: gaps };
+    });
+    rows.sort(function (a, b) { return (b.ok - a.ok) || (b.score - a.score); });
+    var top = rows[0].ok && rows[0].score > 0 ? rows[0].k : null;
+    var esc = function (s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+    var html = '<div class="sheet-head"><b>Your match sheet</b><span>Based on your answers</span></div>';
+    rows.forEach(function (r) {
+      var label = !r.ok ? 'Not yet' : r.k === top ? 'Best fit' : LABEL[Math.min(r.score, 2)];
+      var why = r.ok ? WHY[use][r.k] : 'Usually needs ' + r.gaps.join(', ') + '.';
+      html += '<div class="row' + (r.k === top ? ' best' : '') + '"><div><b>' + esc(P[r.k].name) + '</b><span class="why">' + esc(why) + '</span></div><span class="fit">' + label + '</span></div>';
+    });
+    if (!top) html += '<div class="sheet-foot"><b>Nothing fits well today.</b> We will tell you what would change that, usually a few more months of deposits.</div>';
+    document.getElementById('sheet').innerHTML = html;
+  }
+})();
+</script>
