@@ -1,0 +1,161 @@
+<!--page {
+ "title": "oddfox: Small business financing, matched to the job",
+ "h1": "Business financing, matched to the job",
+ "description": "oddfox is a small business financing broker. One application is compared across revenue-based financing, term loans, lines of credit and purchase financing, with the full cost shown in dollars.",
+ "path": "/"
+} -->
+<section class="band">
+ <div class="wrap hero">
+  <div>
+   <h1>Business financing, matched to the job.</h1>
+   <p class="lede">Tell us what the money is for. We compare revenue-based financing, term loans, lines of credit and purchase financing for your business, pick the one that fits, then find the funder. You see the full cost in dollars before you sign anything.</p>
+   <form class="quick" id="quick" action="@apply" aria-label="Quick fit check">
+    <div><label for="q-amt">How much do you need?</label>
+     <select id="q-amt" name="amount"><option value="10000">Under $15,000</option><option value="30000" selected>$15,000 – $50,000</option><option value="100000">$50,000 – $150,000</option><option value="250000">$150,000 – $500,000</option></select></div>
+    <div><label for="q-use">What is it for?</label>
+     <select id="q-use" name="use"><option value="equipment">Equipment or a vehicle</option><option value="gap" selected>Payroll, stock or a slow month</option><option value="project">Renovation or expansion</option><option value="cushion">A standing cash cushion</option><option value="refi">Paying off an advance</option></select></div>
+    <div><label for="q-rev">Monthly revenue</label>
+     <select id="q-rev" name="revenue"><option value="8000">Under $10,000</option><option value="25000" selected>$10,000 – $40,000</option><option value="70000">$40,000 – $100,000</option><option value="150000">Over $100,000</option></select></div>
+    <div><label for="q-tib">Time in business</label>
+     <select id="q-tib" name="tib"><option value="3">Under 6 months</option><option value="9">6 – 12 months</option><option value="24" selected>1 – 3 years</option><option value="60">Over 3 years</option></select></div>
+    <div class="full"><button class="btn wide" type="submit"><span>See my best fit</span></button></div>
+    <p class="full small soft" style="margin:0">Four questions here, two more on the next page. This check does not pull your credit.</p>
+   </form>
+   <ul class="facts"><li>One application, four products</li><li>Total payback in dollars</li><li>Paid by funders, not by you</li></ul>
+  </div>
+
+  <figure class="sheet" style="margin:0" aria-label="Example match sheet">
+   <div class="sheet-head"><b>Match sheet</b><span>Example business · illustrative figures</span></div>
+   <div class="sheet-biz">
+    <div><small>Business</small><strong>Family restaurant</strong></div>
+    <div><small>Monthly sales</small><strong>~$70,000</strong></div>
+    <div><small>Needs</small><strong>$36,000 oven</strong></div>
+   </div>
+   <div class="row best"><div><b>Purchase financing</b><small>36 months · ~$1,213/mo · est. 13% APR</small><small>The oven secures the deal, so the rate is lowest and the payment lasts as long as the oven earns.</small></div><span class="fit">Best fit</span></div>
+   <div class="row"><div><b>Term loan</b><small>24 months · ~$1,921/mo · est. 25% APR</small></div><span class="fit">Good fit</span></div>
+   <div class="row"><div><b>Line of credit</b><small>12 months · ~$3,510/mo · est. 30% APR</small><small>Works, but uses up the cushion you keep for slow weeks.</small></div><span class="fit">Possible</span></div>
+   <div class="row"><div><b>Revenue-based financing</b><small>~7 months · $47,520 payback · est. 99% APR</small><small>Fast, but the most expensive way to buy something that lasts ten years.</small></div><span class="fit">Poor fit</span></div>
+   <figcaption class="sheet-foot">Example only. Real offers depend on the funder's review. Estimated APRs assume on-time payments on the schedule shown.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="band panel-band">
+ <div class="wrap split">
+  <div>
+   <span class="tag">Why we exist</span>
+   <h2>Most funders sell one thing. Your business needs the right thing.</h2>
+  </div>
+  <div>
+   <p>A cash advance company sells cash advances. A bank sells loans. Each will tell you its product is the answer, because it is the only one it has.</p>
+   <p>We start from the job the money has to do. A slow month, a new oven and a second location are three different problems, and each has a kind of financing that fits it and a few that cost too much. We work that out first, then go to the funders who offer it.</p>
+   <p><a href="#how">See how a match works</a></p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="how">
+ <div class="wrap">
+  <div class="head"><h2>How it works</h2><p class="soft">Six questions. No credit pull to see your fit.</p></div>
+  <ol class="steps">
+   <li><h3>Tell us the job</h3><p>How much, what for, and the basics: time in business, monthly revenue, a credit range and your industry.</p></li>
+   <li><h3>We pick the product and say why</h3><p>You get a match sheet that ranks the four products for your business, with the reason beside each one, including the ones that fit badly.</p></li>
+   <li><h3>Compare offers in dollars</h3><p>When funders make offers, we show each as total payback, payment size and an estimated APR, side by side. You choose, or walk away.</p></li>
+  </ol>
+ </div>
+</section>
+
+<section class="band panel-band" id="products">
+ <div class="wrap">
+  <div class="head"><h2>Four kinds of financing, one application</h2><p class="soft">Typical market ranges. Your offers depend on the funder.</p></div>
+  <div class="grid g4">
+   <article class="card"><span class="tag">Fastest</span><h3>Revenue-based financing</h3><p>Cash now, repaid as a share of your future sales. Also called a merchant cash advance.</p>
+    <dl><dt>Amount</dt><dd>$5K–$500K</dd><dt>Length</dt><dd>3–18 months</dd><dt>Fits</dt><dd>Short gaps, uneven sales</dd></dl>
+    <a class="more" href="@financing/revenue-based-financing">Revenue-based financing</a></article>
+   <article class="card"><span class="tag">Most common</span><h3>Term loan</h3><p>A lump sum with fixed payments and a set end date.</p>
+    <dl><dt>Amount</dt><dd>$5K–$500K</dd><dt>Length</dt><dd>6–36 months</dd><dt>Fits</dt><dd>One project that pays back</dd></dl>
+    <a class="more" href="@financing/term-loans">Term loans</a></article>
+   <article class="card"><span class="tag">Most flexible</span><h3>Line of credit</h3><p>A limit you draw from when you need it. You pay only on what you use.</p>
+    <dl><dt>Limit</dt><dd>$5K–$250K</dd><dt>Length</dt><dd>12–24 months a draw</dd><dt>Fits</dt><dd>Seasonal and recurring gaps</dd></dl>
+    <a class="more" href="@financing/line-of-credit">Lines of credit</a></article>
+   <article class="card"><span class="tag">Lowest rates</span><h3>Purchase financing</h3><p>Pay for equipment, vehicles or stock over their useful life. What you buy secures it.</p>
+    <dl><dt>Amount</dt><dd>$10K–$500K</dd><dt>Length</dt><dd>2–5 years</dd><dt>Fits</dt><dd>Things that last</dd></dl>
+    <a class="more" href="@financing/purchase-financing">Purchase financing</a></article>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <div class="head"><h2>At a glance</h2><p class="soft">What each product usually asks for, and when to skip it.</p></div>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Product</th><th>Typical minimums</th><th>Paid back</th><th>Best when</th><th>Skip it when</th></tr></thead>
+   <tbody>
+    <tr><th>Revenue-based financing</th><td data-l="Minimums">6+ months in business, about $10K+ a month in revenue, 500+ credit</td><td data-l="Paid back">Daily or weekly, sized to sales</td><td data-l="Best when">You need cash in days and sales are uneven</td><td data-l="Skip when">Margins are thin or you already hold an advance</td></tr>
+    <tr><th>Term loan</th><td data-l="Minimums">1+ year, about $100K+ a year, 600–625+ credit</td><td data-l="Paid back">Fixed weekly or monthly</td><td data-l="Best when">One defined project will earn the money back</td><td data-l="Skip when">You need small amounts again and again</td></tr>
+    <tr><th>Line of credit</th><td data-l="Minimums">1+ year, about $10K+ a month, 625+ credit</td><td data-l="Paid back">On what you draw</td><td data-l="Best when">Gaps come back every season</td><td data-l="Skip when">It is one big purchase</td></tr>
+    <tr><th>Purchase financing</th><td data-l="Minimums">6 months–2 years, 600+ credit, a vendor quote</td><td data-l="Paid back">Monthly, over 2–5 years</td><td data-l="Best when">You are buying something with a long life</td><td data-l="Skip when">The money is for payroll or a short gap</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="band panel-band" id="industries">
+ <div class="wrap">
+  <div class="head"><h2>Built for businesses that run on cash flow</h2><p class="soft">We start with two industries and know them well.</p></div>
+  <div class="grid g2">
+   <article class="card"><span class="tag">Restaurants, cafés, food trucks</span><h3>Restaurant financing</h3><p>A walk-in cooler that quits on a Friday. A slow January. A remodel, or a second location. Matched to how restaurants actually earn: daily card sales on thin margins.</p><a class="more" href="@industries/restaurants">Restaurant financing</a></article>
+   <article class="card"><span class="tag">HVAC, plumbing, electrical</span><h3>Home services financing</h3><p>Parts before peak season. A new van and upfit. Payroll while a general contractor holds your payment for 60 days. Matched to jobs, seasons and slow-paying customers.</p><a class="more" href="@industries/home-services">Home services financing</a></article>
+  </div>
+ </div>
+</section>
+
+<section class="band dark" id="paid">
+ <div class="wrap split">
+  <div>
+   <span class="tag" style="color:#ffb38a">How we're paid</span>
+   <h2>A broker you can check.</h2>
+   <p class="lede">Every financing site says it matches you. We show our working.</p>
+  </div>
+  <ul class="ticks">
+   <li><b>Funders pay us, you don't.</b> When you are funded, the funder pays oddfox a commission. You never pay oddfox a fee.</li>
+   <li><b>We show why.</b> Every match sheet gives the reason for each ranking, so you can disagree with us.</li>
+   <li><b>We say when it's a poor fit.</b> Including when the poor fit is the fastest money on the table.</li>
+   <li><b>Cost in dollars.</b> Total payback, payment size and an estimated APR for every offer, side by side.</li>
+   <li><b>One set of numbers.</b> The minimums on this site are the same on every page.</li>
+   <li><b>"Not yet" is an answer.</b> If nothing fits today, we tell you what would change that.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="band faq">
+ <div class="wrap split">
+  <div><h2>Questions owners ask first</h2><p class="soft">Straight answers. More on each product page.</p></div>
+  <div>
+   <details open><summary>Is oddfox a lender?</summary><p>No. oddfox is a commercial financing broker. We compare products and funders and help you apply. The funder reviews your business, decides, and provides the money, and its name is on your agreement.</p></details>
+   <details><summary>How do you decide which product fits?</summary><p>We start with what the money is for and how long it will take to earn it back, then check your time in business, revenue and credit range against each product's typical minimums. The best fit is usually the cheapest product you qualify for whose length matches the job.</p></details>
+   <details><summary>Will checking my fit affect my credit score?</summary><p>No. Our fit check uses ranges you give us and does not pull your credit. A funder may check credit later in its review. We tell you before that happens.</p></details>
+   <details><summary>What does oddfox cost?</summary><p>Nothing to you. Funders pay oddfox a commission when you are funded. The cost of your financing is set by the funder and shown in your offer and agreement.</p></details>
+   <details><summary>What is the difference between revenue-based financing and a loan?</summary><p>A loan is borrowed money repaid with interest on a schedule. Revenue-based financing, often called a merchant cash advance, is a purchase of part of your future sales at a discount. You repay through a share of sales, and the cost is set as a factor rate rather than an interest rate.</p></details>
+   <details><summary>How fast can I get funded?</summary><p>Some revenue-based funders can fund within a day or two after you accept an offer. Term loans and lines of credit usually take a few days to a couple of weeks. Purchase financing depends on the vendor's paperwork. Your timeline depends on the funder and how quickly your documents arrive.</p></details>
+   <details><summary>What do I need to apply?</summary><p>For most products: three to six months of business bank statements, a government ID, and basic details about your business and its owners. Larger term loans may ask for tax returns. Purchase financing needs a quote from the vendor.</p></details>
+  </div>
+ </div>
+</section>
+
+<section class="band fox-band">
+ <div class="wrap split" style="align-items:center">
+  <div><h2>Find out what fits before anyone pulls your credit.</h2><p class="lede">Six questions. A ranked match sheet. No obligation.</p></div>
+  <div class="actions" style="justify-content:flex-end"><a class="btn ink" href="@apply">Check your fit</a></div>
+ </div>
+</section>
+
+<script>
+document.getElementById('quick').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var data = {};
+  new FormData(e.target).forEach(function (v, k) { data[k] = v; });
+  try { sessionStorage.setItem('oddfox-check', JSON.stringify(data)); } catch (_) {}
+  location.href = e.target.getAttribute('action');
+});
+</script>
