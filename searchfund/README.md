@@ -6,8 +6,11 @@ One-page site for the tax and audit firm search fund.
 - `relay/`: Cloud Run service `oddfox-form` in project `maine-507401`
   (us-central1). The contact form posts here; it appends a row to the
   "Odd fox contact" Google Sheet through its Apps Script, whose URL lives only
-  in Secret Manager (`SHEET_SCRIPT_URL`). Optional Resend lead email turns on
-  when `NOTIFY_TO` and `NOTIFY_FROM` env vars are set.
+  in Secret Manager (`SHEET_SCRIPT_URL`). Each lead is also emailed through
+  Resend (`NOTIFY_TO=leads@oddfox.ai`, `NOTIFY_FROM=leads@seaworth.ai`).
+  oddfox.ai receives mail in Resend (MX `receive.forge.rmta.net`), so read leads
+  in Resend's Receiving tab. Once Resend verifies DKIM for oddfox.ai, switch
+  `NOTIFY_FROM` to an oddfox.ai address.
 
 Redeploy the relay:
 
