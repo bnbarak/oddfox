@@ -1,0 +1,18 @@
+# Search fund site
+
+One-page site for the tax and audit firm search fund.
+
+- `site/index.html`: the whole page (Rubik, green #0a8a55, no build step).
+- `relay/`: Cloud Run service `oddfox-form` in project `maine-507401`
+  (us-central1). The contact form posts here; it appends a row to the
+  "Odd fox contact" Google Sheet through its Apps Script, whose URL lives only
+  in Secret Manager (`SHEET_SCRIPT_URL`). Optional Resend lead email turns on
+  when `NOTIFY_TO` and `NOTIFY_FROM` env vars are set.
+
+Redeploy the relay:
+
+    gcloud run deploy oddfox-form --source searchfund/relay \
+      --project maine-507401 --region us-central1 --account admin@biofenix.ai
+
+`ALLOWED_ORIGINS` (env var) lists the sites allowed to post from a browser;
+add the real domain there when the site goes live.
