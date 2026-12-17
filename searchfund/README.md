@@ -16,3 +16,11 @@ Redeploy the relay:
 
 `ALLOWED_ORIGINS` (env var) lists the sites allowed to post from a browser;
 add the real domain there when the site goes live.
+
+## Cover image
+
+`site/cover.png` (1200×630) is the link-preview image. Its source is `cover/cover.html`; regenerate it with headless Chrome:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=4000 --screenshot=site/cover.png cover/cover.html
+```
