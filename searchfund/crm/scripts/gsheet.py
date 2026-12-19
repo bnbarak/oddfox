@@ -1,0 +1,46 @@
+"""Google Sheet access for the CRM: the sheet is the database. Uses the CRM's own gcloud login (see README)."""
+import json, os, subprocess, urllib.parse, urllib.request
+from pathlib import Path
+
+SHEET_ID = os.environ.get("CRM_SHEET_ID", "1ivWSmO6QMfGFIoZljjWI1H3JXL5L_2pp8ON8dplNEKA")
+# gcloud keeps the CRM's Google login in its own config folder, so the normal gcloud login is untouched.
+GCLOUD_CONFIG = os.environ.get("CRM_GCLOUD_CONFIG", str(Path.home() / "project-audit/.crm-gcloud"))
+QUOTA = os.environ.get("CRM_QUOTA_PROJECT", "dialer-491612")
+API = f"https://sheets.googleapis.com/v4/spreadsheets/{SHEET_ID}"
+_token = None
+
+
+def token():
+    global _token
+    if not _token:
+        _token = subprocess.run(["gcloud", "auth", "application-default", "print-access-token"], check=True, text=True,
+                                capture_output=True, env={**os.environ, "CLOUDSDK_CONFIG": GCLOUD_CONFIG}).stdout.strip()
+    return _token
+
+
+def call(path="", method="GET", body=None, **q):
+    url = API + path + ("?" + urllib.parse.urlencode(q, doseq=True) if q else "")
+    req = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"Authorization": f"Bearer {token()}", "x-goog-user-project": QUOTA,
+                                          "Content-Type": "application/json"})
+    try: return json.loads(urllib.request.urlopen(req).read() or b"{}")
+    except urllib.error.HTTPError as e: raise SystemExit(f"Sheets API {e.code}: {e.read().decode()[:400]}")
+
+
+def tabs(): return {s["properties"]["title"]: s["properties"] for s in call(fields="sheets.properties")["sheets"]}
+
+
+def read(tab):
+    """Rows of a tab as dicts keyed by the header row."""
+    v = call(f"/values/{urllib.parse.quote(tab)}").get("values", [])
+    if not v: return []
+    h = v[0]
+    return [dict(zip(h, r + [""] * (len(h) - len(r)))) for r in v[1:]]
+
+
+def append(tab, rows):
+    """Append dicts to a tab, in its header's column order. Never touches existing rows."""
+    h = call(f"/values/{urllib.parse.quote(tab)}!1:1").get("values", [[]])[0]
+    vals = [[str(r.get(c, "")) for c in h] for r in rows]
+    if vals: call(f"/values/{urllib.parse.quote(tab)}!A1:append", "POST", {"values": vals},
+                  valueInputOption="RAW", insertDataOption="INSERT_ROWS")
