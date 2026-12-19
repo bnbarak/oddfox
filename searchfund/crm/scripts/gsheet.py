@@ -1,6 +1,6 @@
 """Google Sheet access for the CRM: the sheet is the database. Acts as the CRM's service account through the
 normal gcloud login (see README)."""
-import json, os, subprocess, urllib.error, urllib.parse, urllib.request
+import time, json, os, subprocess, urllib.error, urllib.parse, urllib.request
 
 SHEET_ID = os.environ.get("CRM_SHEET_ID", "1ivWSmO6QMfGFIoZljjWI1H3JXL5L_2pp8ON8dplNEKA")
 # Settings that name a person (the gcloud account) live in .env.local, which git ignores.
@@ -34,8 +34,11 @@ def call(path="", method="GET", body=None, **q):
     url = API + path + ("?" + urllib.parse.urlencode(q, doseq=True) if q else "")
     req = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body is not None else None,
                                  headers={"Authorization": f"Bearer {token()}", "Content-Type": "application/json"})
-    try: return json.loads(urllib.request.urlopen(req).read() or b"{}")
-    except urllib.error.HTTPError as e: raise SystemExit(f"Sheets API {e.code}: {e.read().decode()[:400]}")
+    for wait in (15, 30, 60, 60, 60, 0):          # Sheets allows 60 writes a minute; wait out a 429
+        try: return json.loads(urllib.request.urlopen(req).read() or b"{}")
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and wait: time.sleep(wait); continue
+            raise SystemExit(f"Sheets API {e.code}: {e.read().decode()[:400]}")
 
 
 def tabs(): return {s["properties"]["title"]: s["properties"] for s in call(fields="sheets.properties")["sheets"]}

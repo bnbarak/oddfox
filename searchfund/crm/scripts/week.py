@@ -1,16 +1,17 @@
-"""Email sequences: a first email, then two follow-ups, each 5 business days (one work week) after the last, as replies in the same
+"""Email sequences: a first email, then three follow-ups, each 5 business days (one work week) after the last, as replies in the same
 thread. Each sender address has a daily quota (Senders tab). The plan lives in the Queue tab of the sheet.
 
     python3 scripts/week.py plan            # (re)build the Queue: every firm's next touches, within quotas. Sends nothing.
     python3 scripts/week.py schedule        # dry run of what would be scheduled in Resend
     python3 scripts/week.py schedule --go   # schedule the planned Resend emails
+    python3 scripts/week.py retime [--go]   # spread already-scheduled emails over 8:30-16:30 ET (send_time)
     python3 scripts/week.py stop            # cancel scheduled follow-ups for firms that replied, bounced or are out
 
 Follow-ups stop on any reply from the firm's domain, a bounce, a firm status of replied/meeting/loi/out, or a
 do_not_contact match. Every message is checked against do_not_contact twice, the second time right before its API
 call. Every scheduled or cancelled email is appended to sent_log.csv and the Outreach tab; nothing is rewritten.
 """
-import csv, datetime as dt, html, io, json, re, subprocess, sys, time, urllib.error, urllib.request
+import hashlib, csv, datetime as dt, html, io, json, re, subprocess, sys, time, urllib.error, urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import gsheet
@@ -21,7 +22,7 @@ import do_not_contact, outreach_log  # noqa: E402
 
 ET = ZoneInfo("America/New_York")
 GAP = 5                                    # business days between touches: one email per firm per work week
-STEPS = {1: "email v2", 2: "followup 1 v2", 3: "followup 2 v2"}
+STEPS = {1: "email v2", 2: "followup 1 v2", 3: "followup 2 v3", 4: "followup 3 v2"}
 HOLIDAYS = {dt.date(2026, 12, 24), dt.date(2026, 12, 25), dt.date(2026, 12, 31), dt.date(2027, 1, 1), dt.date(2027, 1, 18)}
 DEFAULT_QUOTA = {"bn@oddfox.ai": 8, "owner@oddfox.ai": 8, "barak@seaworthhq.com": 4, "barak@tryseaworth.com": 4,
                  "barak@theseaworth.com": 4, "barak@seaworth.io": 4}
@@ -133,6 +134,46 @@ def followup_body(step, s):
     return texts()[STEPS[step]]["body"].format(greeting=s["greeting"] or "Hi,", firm=s["short"])
 
 
+def send_time(sender, day, n, quota):
+    """The n-th send of the day for this address, spread over 8:30-16:30 ET with a few minutes of jitter,
+    and the addresses staggered so no two go out at the same minute."""
+    q = max(quota.get(sender, 1), 1)
+    gap = 480 / q
+    i = sorted(quota).index(sender) if sender in quota else 0
+    jitter = int(hashlib.md5(f"{sender}|{day}|{n}".encode()).hexdigest(), 16) % 13 - 6
+    minutes = (n - 1) * gap + (i + 0.5) * gap / (len(quota) or 1) + jitter
+    at = dt.datetime.combine(day, dt.time(8, 30), ET) + dt.timedelta(minutes=max(0, min(479, round(minutes))))
+    return at.astimezone(dt.timezone.utc).replace(microsecond=0)
+
+
+def retime(go):
+    """Move already-scheduled emails onto send_time() slots, keeping each one's day and sender."""
+    rows = gsheet.read("Queue")
+    quota = quotas()
+    groups = {}
+    for r in rows:
+        if r["status"] != "scheduled" or not r["message_id"]: continue
+        at = dt.datetime.fromisoformat(r["send_at"])
+        if at < NOW + dt.timedelta(minutes=15): continue
+        groups.setdefault((r["sender"], at.astimezone(ET).date()), []).append(r)
+    changes = []
+    for (sender, day), rs in sorted(groups.items()):
+        for n, r in enumerate(sorted(rs, key=lambda r: r["send_at"]), start=1):
+            new = send_time(sender, day, n, quota).isoformat()
+            if new != dt.datetime.fromisoformat(r["send_at"]).isoformat(): changes.append((r, new))
+    for r, new in changes:
+        print(f"{r['send_at'][:16]} -> {new[:16]}  {r['sender']:22} {r['firm'][:34]} step {r['step']}")
+    if not go:
+        print(f"\nDry run: {len(changes)} emails would move. Add --go."); return
+    done = {}
+    for r, new in changes:
+        try: resend(f"/emails/{r['message_id']}", {"scheduled_at": new}, method="PATCH"); done[r["key"]] = dict(send_at=new)
+        except urllib.error.HTTPError as e: print("could not move", r["firm"], r["step"], e.code, e.read().decode()[:200])
+        time.sleep(0.25)
+    gsheet_set_many(done)
+    print(f"{len(done)} moved")
+
+
 def plan():
     firms = gsheet.read("Firms")
     by_name = {f["firm"]: f for f in firms}
@@ -175,9 +216,7 @@ def plan():
     def slot(sender, day):
         day = free_day(sender, day)
         n = load[(sender, day)] = load.get((sender, day), 0) + 1
-        i = sorted(quota).index(sender) if sender in quota else 0
-        at = dt.datetime.combine(day, dt.time(8, 30), ET) + dt.timedelta(minutes=4 * i + 20 * (n - 1))
-        return at.astimezone(dt.timezone.utc).replace(microsecond=0)
+        return send_time(sender, day, n, quota)
 
     def pick_sender():
         """The address with the earliest open slot; on a tie, the one with the most room left that day."""
@@ -193,7 +232,7 @@ def plan():
         if not why and s["channel"] == "resend" and not s["first"] and not s["sender"]:
             s["sender"] = pick_sender()
         if not why and s["channel"] == "resend" and s["sender"] not in quota: why = f"{s['sender']} has no quota in Senders"
-        for step in (1, 2, 3):
+        for step in sorted(STEPS):
             key = f"{s['firm']}|{step}"
             if step == 1 and s["first"]: continue
             if key in keep:
@@ -311,6 +350,16 @@ def schedule(go):
         time.sleep(0.3)
 
 
+def gsheet_set_many(updates):
+    """updates: key -> {column: value}, written in one batch."""
+    if not updates: return
+    v = gsheet.call("/values/Queue").get("values", [])
+    h = v[0]
+    data = [{"range": f"Queue!{chr(65 + h.index(k))}{i}", "values": [[val]]}
+            for i, row in enumerate(v[1:], start=2) if row and row[0] in updates for k, val in updates[row[0]].items()]
+    gsheet.call("/values:batchUpdate", "POST", {"valueInputOption": "RAW", "data": data})
+
+
 def gsheet_set(key, **vals):
     v = gsheet.call(f"/values/Queue").get("values", [])
     h = v[0]
@@ -344,4 +393,5 @@ if __name__ == "__main__":
     if cmd == "plan": plan()
     elif cmd == "schedule": schedule("--go" in sys.argv)
     elif cmd == "stop": stop()
+    elif cmd == "retime": retime("--go" in sys.argv)
     else: print(__doc__)
