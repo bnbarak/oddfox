@@ -1,7 +1,6 @@
 import { googleToken } from "./gcloud.ts";
 
 const SHEET_ID = process.env.CRM_SHEET_ID ?? "1ivWSmO6QMfGFIoZljjWI1H3JXL5L_2pp8ON8dplNEKA";
-const QUOTA = process.env.CRM_QUOTA_PROJECT ?? "dialer-491612";
 const API = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}`;
 
 export type Row = Record<string, string>;
@@ -12,7 +11,6 @@ async function call(path: string, init: RequestInit = {}) {
     ...init,
     headers: {
       Authorization: `Bearer ${await googleToken()}`,
-      "x-goog-user-project": QUOTA,
       "Content-Type": "application/json",
     },
   });

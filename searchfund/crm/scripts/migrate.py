@@ -11,23 +11,32 @@ ROOT = Path.home() / "project-audit"
 sys.path.insert(0, str(ROOT / "scripts"))
 import fit  # noqa: E402
 
-if (ROOT / "~$outreach_tracker.xlsx").exists():
-    raise SystemExit("outreach_tracker.xlsx is open in Excel. Save it, close it, and run again.")
+# Project Audit's CONVENTIONS.md keeps every path in scripts/paths.py. Before that file exists, the CSVs sit at the root.
+try:
+    import paths  # noqa: E402
+    CSV = {n: Path(getattr(paths, n.upper())) for n in ("firms", "people", "sent_log", "texts", "do_not_contact")}
+    TRACKER = Path(paths.TRACKER)
+except (ImportError, AttributeError):
+    CSV = {n: ROOT / f"{n}.csv" for n in ("firms", "people", "sent_log", "texts", "do_not_contact")}
+    TRACKER = ROOT / "outreach_tracker.xlsx"
+
+if (TRACKER.parent / f"~${TRACKER.name}").exists():
+    raise SystemExit(f"{TRACKER.name} is open in Excel. Save it, close it, and run again.")
 subprocess.run([sys.executable, str(ROOT / "scripts/build_tracker.py")], cwd=ROOT, check=True)
 
-def rows(name): return list(csv.DictReader(open(ROOT / name)))
+def rows(name): return list(csv.DictReader(open(CSV[name])))
 
-firms = rows("firms.csv")
+firms = rows("firms")
 w = fit.load()
 for r in firms:
     sc = fit.score(r, w)
     r["fit_score"] = "" if sc is None else sc
 TABS = {
     "Firms": firms,
-    "People": rows("people.csv"),
-    "Outreach": rows("sent_log.csv"),
-    "Texts": rows("texts.csv"),
-    "DoNotContact": rows("do_not_contact.csv"),
+    "People": rows("people"),
+    "Outreach": rows("sent_log"),
+    "Texts": rows("texts"),
+    "DoNotContact": rows("do_not_contact"),
     "Weights": [{"key": k, "value": w[k], "label": lbl, "note": note} for k, lbl, _, note in fit.SETTINGS],
 }
 
