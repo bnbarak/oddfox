@@ -8,14 +8,15 @@ Pipeline, firms and one mailbox for the CPA-firm outreach. Runs on your machine,
 
 ## Setup, once
 
-The CRM reaches the sheet as the service account `oddfox-crm@maine-507401.iam.gserviceaccount.com`, through your
-normal gcloud login. There is no second login and no key file.
+The CRM reaches the sheet as the service account `oddfox-crm@dialer-491612.iam.gserviceaccount.com`, in the sheet
+owner's own project, through the owner's gcloud login. There is no second login and no key file, and the active
+gcloud account is left as it is.
 
 1. The sheet is shared with that address as an editor.
-2. Your gcloud account has the Service Account Token Creator role on it.
-3. The Sheets API is on in `maine-507401`.
+2. The sheet owner's gcloud account has the Service Account Token Creator role on it.
+3. `.env.local` (git ignores it) names that account: `CRM_GCLOUD_ACCOUNT=<owner's email>`.
 
-The Resend key also comes from Secret Manager through your normal gcloud login.
+The Resend key comes from Secret Manager in `maine-507401`, through the active gcloud login.
 
 ## Run
 
@@ -31,4 +32,4 @@ Save and close `outreach_tracker.xlsx`, then `npm run migrate`. It pulls every e
 
 It reads file locations from `~/project-audit/scripts/paths.py` (see that folder's `CONVENTIONS.md`).
 
-Settings, all optional: `CRM_SHEET_ID`, `CRM_SERVICE_ACCOUNT`, `PORT`.
+Settings, all optional: `CRM_SHEET_ID`, `CRM_SERVICE_ACCOUNT`, `CRM_GCLOUD_ACCOUNT`, `PORT`.

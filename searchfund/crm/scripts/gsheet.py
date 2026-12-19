@@ -3,7 +3,14 @@ normal gcloud login (see README)."""
 import json, os, subprocess, urllib.error, urllib.parse, urllib.request
 
 SHEET_ID = os.environ.get("CRM_SHEET_ID", "1ivWSmO6QMfGFIoZljjWI1H3JXL5L_2pp8ON8dplNEKA")
-SERVICE_ACCOUNT = os.environ.get("CRM_SERVICE_ACCOUNT", "oddfox-crm@maine-507401.iam.gserviceaccount.com")
+# Settings that name a person (the gcloud account) live in .env.local, which git ignores.
+_env = os.path.join(os.path.dirname(__file__), "..", ".env.local")
+if os.path.exists(_env):
+    for line in open(_env):
+        k, sep, v = line.strip().partition("=")
+        if sep and not k.startswith("#"): os.environ.setdefault(k.strip(), v.strip().strip('"'))
+SERVICE_ACCOUNT = os.environ.get("CRM_SERVICE_ACCOUNT", "oddfox-crm@dialer-491612.iam.gserviceaccount.com")
+ACCOUNT = [f"--account={os.environ['CRM_GCLOUD_ACCOUNT']}"] if os.environ.get("CRM_GCLOUD_ACCOUNT") else []
 API = f"https://sheets.googleapis.com/v4/spreadsheets/{SHEET_ID}"
 _token = None
 
@@ -12,7 +19,7 @@ def token():
     """Sheets token for the service account, minted with the normal `gcloud auth print-access-token`."""
     global _token
     if not _token:
-        me = subprocess.run(["gcloud", "auth", "print-access-token"], check=True, text=True,
+        me = subprocess.run(["gcloud", "auth", "print-access-token", *ACCOUNT], check=True, text=True,
                             capture_output=True).stdout.strip()
         req = urllib.request.Request(
             f"https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/{SERVICE_ACCOUNT}:generateAccessToken",
