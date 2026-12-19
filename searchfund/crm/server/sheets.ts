@@ -45,3 +45,30 @@ export async function setCell(tab: string, key: string, keyValue: string, field:
   });
   rows[r][field] = value;
 }
+
+/** Set one field on many rows in a single request, finding each row by its key at write time. */
+export async function setCells(tab: string, key: string, keyValues: string[], field: string, value: string) {
+  const { header, rows } = await readTab(tab, true);
+  const c = header.indexOf(field);
+  if (c < 0) throw new Error(`No ${tab} column ${field}`);
+  const data = keyValues.map((k) => {
+    const r = rows.findIndex((row) => row[key] === k);
+    if (r < 0) throw new Error(`No ${tab} row ${k}`);
+    rows[r][field] = value;
+    return { range: `${tab}!${col(c)}${r + 2}`, values: [[value]] };
+  });
+  await call(`/values:batchUpdate`, { method: "POST", body: JSON.stringify({ valueInputOption: "RAW", data }) });
+}
+
+/** Set one cell on the row whose columns match every value in `where` (for tabs without a single key column). */
+export async function setCellWhere(tab: string, where: Row, field: string, value: string) {
+  const { header, rows } = await readTab(tab, true);
+  const hits = rows.flatMap((row, i) => (Object.entries(where).every(([k, v]) => row[k] === v) ? [i] : []));
+  const c = header.indexOf(field);
+  if (hits.length !== 1 || c < 0) throw new Error(`Expected one ${tab} row for ${JSON.stringify(where)}, found ${hits.length}`);
+  await call(`/values/${encodeURIComponent(`${tab}!${col(c)}${hits[0] + 2}`)}?valueInputOption=RAW`, {
+    method: "PUT",
+    body: JSON.stringify({ values: [[value]] }),
+  });
+  rows[hits[0]][field] = value;
+}
