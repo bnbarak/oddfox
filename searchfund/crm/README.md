@@ -8,7 +8,7 @@ Pipeline, firms and one mailbox for the CPA-firm outreach. Runs on your machine,
 
 ## Setup, once
 
-The CRM reaches the sheet as the service account `oddfox-crm@dialer-491612.iam.gserviceaccount.com`, in the sheet
+The CRM reaches the sheet as the service account `oddfox-crm@oddfox-crm-101123.iam.gserviceaccount.com`, in the sheet
 owner's own project, through the owner's gcloud login. There is no second login and no key file, and the active
 gcloud account is left as it is.
 

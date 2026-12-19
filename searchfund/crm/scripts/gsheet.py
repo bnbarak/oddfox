@@ -9,7 +9,7 @@ if os.path.exists(_env):
     for line in open(_env):
         k, sep, v = line.strip().partition("=")
         if sep and not k.startswith("#"): os.environ.setdefault(k.strip(), v.strip().strip('"'))
-SERVICE_ACCOUNT = os.environ.get("CRM_SERVICE_ACCOUNT", "oddfox-crm@dialer-491612.iam.gserviceaccount.com")
+SERVICE_ACCOUNT = os.environ.get("CRM_SERVICE_ACCOUNT", "oddfox-crm@oddfox-crm-101123.iam.gserviceaccount.com")
 ACCOUNT = [f"--account={os.environ['CRM_GCLOUD_ACCOUNT']}"] if os.environ.get("CRM_GCLOUD_ACCOUNT") else []
 API = f"https://sheets.googleapis.com/v4/spreadsheets/{SHEET_ID}"
 _token = None

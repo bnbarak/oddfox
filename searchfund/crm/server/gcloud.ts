@@ -9,7 +9,7 @@ try { process.loadEnvFile(new URL("../.env.local", import.meta.url)); } catch {}
 // The CRM reaches the sheet as a service account in the sheet owner's own project. The sheet is shared with it,
 // and the owner's gcloud account (CRM_GCLOUD_ACCOUNT) may act as it: no second login, no key file, and the
 // active gcloud account is left as it is.
-export const SERVICE_ACCOUNT = process.env.CRM_SERVICE_ACCOUNT ?? "oddfox-crm@dialer-491612.iam.gserviceaccount.com";
+export const SERVICE_ACCOUNT = process.env.CRM_SERVICE_ACCOUNT ?? "oddfox-crm@oddfox-crm-101123.iam.gserviceaccount.com";
 const ACCOUNT = process.env.CRM_GCLOUD_ACCOUNT ? [`--account=${process.env.CRM_GCLOUD_ACCOUNT}`] : [];
 
 let google: { token: string; at: number } | undefined;
