@@ -310,6 +310,10 @@ def log_row(r, status, rid, note):
 def schedule(go):
     rows = gsheet.read("Queue")
     todo = [r for r in rows if r["status"] == "planned" and r.get("approved") == "yes"]
+    horizon = NOW + dt.timedelta(days=29)                       # Resend rejects scheduled_at more than 30 days out
+    later = [r for r in todo if dt.datetime.fromisoformat(r["send_at"]) > horizon]
+    todo = [r for r in todo if r not in later]
+    if later: print(f"{len(later)} planned emails are more than 29 days out; they stay planned for a later run.")
     if only := [a.split("=", 1)[1] for a in sys.argv if a.startswith("--keys=")]:
         todo = [r for r in todo if r["key"] in only[0].split("||")]
     problems = []
