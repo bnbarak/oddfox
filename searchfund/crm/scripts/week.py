@@ -20,15 +20,18 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import do_not_contact, outreach_log  # noqa: E402
 
 ET = ZoneInfo("America/New_York")
-GAP = 2                                    # business days between touches
-STEPS = {1: "email v2", 2: "followup 1", 3: "followup 2"}
+GAP = 5                                    # business days between touches: one email per firm per work week
+STEPS = {1: "email v2", 2: "followup 1 v2", 3: "followup 2 v2"}
 HOLIDAYS = {dt.date(2026, 12, 24), dt.date(2026, 12, 25), dt.date(2026, 12, 31), dt.date(2027, 1, 1), dt.date(2027, 1, 18)}
 DEFAULT_QUOTA = {"bn@oddfox.ai": 8, "owner@oddfox.ai": 8, "barak@seaworthhq.com": 4, "barak@tryseaworth.com": 4,
                  "barak@theseaworth.com": 4, "barak@seaworth.io": 4}
 DONE = {"replied", "meeting", "loi", "out"}
 QUEUE = ["key", "firm", "step", "channel", "sender", "to", "cc", "greeting", "short", "subject", "send_at", "status",
-         "message_id", "note"]
+         "approved", "message_id", "note", "fit", "body"]
 # status: planned → scheduled (in Resend) → cancelled; "gmail" = first email went from Gmail, reply from there by hand.
+# approved: "yes" once Barak approved this exact email in the CRM. schedule only sends approved rows. A replan keeps the
+# approval only while recipient and body are unchanged.
+EAST = {"NY", "NJ", "CT", "PA", "MA", "MD", "DE", "RI", "NH", "VT", "ME", "VA", "DC", "NC", "SC", "GA", "FL"}
 NOW = dt.datetime.now(dt.timezone.utc)
 
 
@@ -113,56 +116,96 @@ def quotas():
     return {r["address"].strip().lower(): int(r["daily_quota"] or 0) for r in rows if r.get("address")}
 
 
+def region(state):
+    return "in NY/NJ/CT" if state in ("NY", "NJ", "CT") else "on the East Coast" if state in EAST else "in the US"
+
+
+def texts(): return {x["version"]: x for x in csv.DictReader(open(ROOT / "texts.csv"))}
+
+
+def first_body(d, firm_row):
+    t = texts()[d.get("text_version") or "email v3"]
+    return t["body"].format(greeting=d["greeting"], firm=d["short"], n=d["n"], fact=d.get("fact", ""),
+                            region=region((firm_row or {}).get("location_state", ""))).replace("  ", " ").replace(" \n", "\n")
+
+
+def followup_body(step, s):
+    return texts()[STEPS[step]]["body"].format(greeting=s["greeting"] or "Hi,", firm=s["short"])
+
+
 def plan():
     firms = gsheet.read("Firms")
+    by_name = {f["firm"]: f for f in firms}
     log = outreach_log.read()
     stop = stopped_firms(firms, log)
     quota = quotas()
+    senders = [a for a, q in quota.items() if q > 0]
     old = {r["key"]: r for r in (gsheet.read("Queue") if "Queue" in gsheet.tabs() else [])}
-    keep = {k: r for k, r in old.items() if r["status"] in ("scheduled", "cancelled", "gmail")}
+    keep = {k: r for k, r in old.items() if r["status"] in ("scheduled", "cancelled", "sent")}
 
-    # What each firm has had: the first email from sent_log, or a drafted one from the latest batch file.
+    def fit(name):
+        try: return float(by_name.get(name, {}).get("fit_score") or 0)
+        except ValueError: return 0
+
+    # Every firm's sequence: the first email from sent_log, or a draft from any batch file not yet sent.
     seq = {}
     for r in log:
         if r["channel"] == "email" and r["status"].startswith("sent") and r["firm"] not in seq:
             seq[r["firm"]] = dict(firm=r["firm"], sender=r["sender"], to=r["to"], cc=r.get("cc", ""), greeting=r.get("greeting", ""),
                                   subject=r["subject"], short=short_from(r["subject"], r["firm"]), first=dt.date.fromisoformat(r["date"]),
-                                  channel="gmail" if r["sender"] == "Gmail" else "resend", message_id=r.get("message_id", ""))
-    batches = sorted((ROOT / "emails").glob("batch_*.json"))
-    for b in json.load(open(batches[-1])) if batches else []:
-        if b["firm"] not in seq:
-            seq[b["firm"]] = dict(firm=b["firm"], sender=b["sender"], to=b["to"], cc=b.get("cc", ""), greeting=b["greeting"],
+                                  channel="gmail" if r["sender"] == "Gmail" else "resend")
+    for path in sorted((ROOT / "emails").glob("batch_*.json")):
+        for b in json.load(open(path)):
+            if b["firm"] in seq or (b.get("status") == "dropped"): continue
+            seq[b["firm"]] = dict(firm=b["firm"], sender=b.get("sender") or "", to=b["to"], cc=b.get("cc", ""), greeting=b["greeting"],
                                   subject=f"{possessive(b['short'])} {b['kind']}", short=b["short"], first=None, channel="resend",
                                   draft=b)
 
-    load = {}                                # (sender, date) -> count, starting from what is already scheduled
+    load = {}                                # (sender, date) -> sends, starting from what is already scheduled
     for r in keep.values():
         if r["status"] == "scheduled" and r["send_at"]:
             k = (r["sender"], dt.datetime.fromisoformat(r["send_at"]).astimezone(ET).date()); load[k] = load.get(k, 0) + 1
     tomorrow = first_workday_after(NOW.astimezone(ET).date())
 
-    def slot(sender, day):
+    def free_day(sender, day):
         while load.get((sender, day), 0) >= quota.get(sender, 0):
             day = first_workday_after(day)
+        return day
+
+    def slot(sender, day):
+        day = free_day(sender, day)
         n = load[(sender, day)] = load.get((sender, day), 0) + 1
         i = sorted(quota).index(sender) if sender in quota else 0
         at = dt.datetime.combine(day, dt.time(8, 30), ET) + dt.timedelta(minutes=4 * i + 20 * (n - 1))
         return at.astimezone(dt.timezone.utc).replace(microsecond=0)
 
+    def pick_sender():
+        """The address with the earliest open slot; on a tie, the one with the most room left that day."""
+        best = min(senders, key=lambda a: (free_day(a, tomorrow), load.get((a, free_day(a, tomorrow)), 0) - quota[a]))
+        return best
+
     out = dict(keep)
-    order = sorted(seq.values(), key=lambda s: (s["first"] or dt.date.max, s["firm"]))
+    # Firms already emailed first (their follow-ups are due), then new firms by fit score.
+    order = sorted(seq.values(), key=lambda s: (s["first"] is None, s["first"] or dt.date.min, -fit(s["firm"]), s["firm"]))
     for s in order:
         prev = s["first"]
+        why = stop.get(s["firm"]) or blocked(s["firm"], s["to"], s["cc"])
+        if not why and s["channel"] == "resend" and not s["first"] and not s["sender"]:
+            s["sender"] = pick_sender()
+        if not why and s["channel"] == "resend" and s["sender"] not in quota: why = f"{s['sender']} has no quota in Senders"
         for step in (1, 2, 3):
             key = f"{s['firm']}|{step}"
             if step == 1 and s["first"]: continue
             if key in keep:
                 if keep[key]["send_at"]: prev = dt.datetime.fromisoformat(keep[key]["send_at"]).astimezone(ET).date()
                 continue
+            body = first_body(s["draft"], by_name.get(s["firm"])) if step == 1 else followup_body(step, s)
             row = dict(key=key, firm=s["firm"], step=step, channel=s["channel"], sender=s["sender"], to=s["to"], cc=s["cc"],
-                       greeting=s["greeting"], short=s["short"], subject=s["subject"] if step == 1 else f"Re: {s['subject']}")
-            why = stop.get(s["firm"]) or blocked(s["firm"], s["to"], s["cc"])
-            if s["sender"] not in quota and s["channel"] == "resend": why = why or f"{s['sender']} has no quota in Senders"
+                       greeting=s["greeting"], short=s["short"], subject=s["subject"] if step == 1 else f"Re: {s['subject']}",
+                       fit=by_name.get(s["firm"], {}).get("fit_score", ""), body=body)
+            o = old.get(key, {})
+            if o.get("approved") == "yes" and o.get("body") == body and o.get("to") == s["to"] and o.get("sender") == s["sender"]:
+                row["approved"] = "yes"
             if why:
                 out[key] = dict(row, status="skipped", note=why); continue
             due = max(add_workdays(prev, GAP) if prev else tomorrow, tomorrow)
@@ -199,13 +242,8 @@ def show(rows, quota):
 
 
 def render(r, first_text=None):
-    t = {x["version"]: x for x in csv.DictReader(open(ROOT / "texts.csv"))}
-    step = int(r["step"])
-    if step == 1:
-        b = next(x for x in json.load(open(sorted((ROOT / "emails").glob("batch_*.json"))[-1])) if x["firm"] == r["firm"])
-        return t[STEPS[1]]["body"].format(greeting=b["greeting"], firm=b["short"], n=b["n"], fact=b["fact"])
-    text = t[STEPS[step]]["body"].format(greeting=r["greeting"] or "Hi,", firm=r["short"])
-    if first_text:
+    text = r["body"]
+    if int(r["step"]) > 1 and first_text:
         text += "\n\n> " + first_text.strip().replace("\n", "\n> ")
     return text
 
@@ -232,7 +270,9 @@ def log_row(r, status, rid, note):
 
 def schedule(go):
     rows = gsheet.read("Queue")
-    todo = [r for r in rows if r["status"] == "planned"]
+    todo = [r for r in rows if r["status"] == "planned" and r.get("approved") == "yes"]
+    if only := [a.split("=", 1)[1] for a in sys.argv if a.startswith("--keys=")]:
+        todo = [r for r in todo if r["key"] in only[0].split("||")]
     problems = []
     for r in todo:
         if why := blocked(r["firm"], r["to"], r["cc"]): problems.append(f"{r['firm']}: {why}")
@@ -244,7 +284,7 @@ def schedule(go):
             try: first_texts[r["firm"]] = resend(f"/emails/{first['message_id']}").get("text", "") if first else None
             except urllib.error.HTTPError: first_texts[r["firm"]] = None
             if first_texts[r["firm"]] is None:
-                first_texts[r["firm"]] = render(dict(r, step=1)) if not first else ""
+                first_texts[r["firm"]] = next((x["body"] for x in rows if x["firm"] == r["firm"] and x["step"] == "1"), "")
     for r in todo:
         print(f"{dt.datetime.fromisoformat(r['send_at']).astimezone(ET):%a %b %d %H:%M} ET | {r['sender']:22} | {r['firm'][:34]:34} | step {r['step']} | {r['to']}")
     if problems:

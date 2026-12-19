@@ -14,7 +14,7 @@ function App() {
         <span className="brand">Oddfox</span>
         <NavLink to="/" end>Pipeline</NavLink>
         <NavLink to="/firms">Firms</NavLink>
-        <NavLink to="/queue">Queue</NavLink>
+        <NavLink to="/queue">Outreach</NavLink>
         <NavLink to="/mail">Mail</NavLink>
       </nav>
       <main>
