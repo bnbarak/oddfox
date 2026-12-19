@@ -1,4 +1,4 @@
-"""Email sequences: a first email, then two follow-ups, each 2 business days after the last, as replies in the same
+"""Email sequences: a first email, then two follow-ups, each 5 business days (one work week) after the last, as replies in the same
 thread. Each sender address has a daily quota (Senders tab). The plan lives in the Queue tab of the sheet.
 
     python3 scripts/week.py plan            # (re)build the Queue: every firm's next touches, within quotas. Sends nothing.
