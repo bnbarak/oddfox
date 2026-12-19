@@ -4,6 +4,7 @@ import Firm from "./Firm.tsx";
 import Firms from "./Firms.tsx";
 import Mail from "./Mail.tsx";
 import Pipeline from "./Pipeline.tsx";
+import Queue from "./Queue.tsx";
 import "./style.css";
 
 function App() {
@@ -13,6 +14,7 @@ function App() {
         <span className="brand">Oddfox</span>
         <NavLink to="/" end>Pipeline</NavLink>
         <NavLink to="/firms">Firms</NavLink>
+        <NavLink to="/queue">Queue</NavLink>
         <NavLink to="/mail">Mail</NavLink>
       </nav>
       <main>
@@ -20,6 +22,7 @@ function App() {
           <Route path="/" element={<Pipeline />} />
           <Route path="/firms" element={<Firms />} />
           <Route path="/firms/:name" element={<Firm />} />
+          <Route path="/queue" element={<Queue />} />
           <Route path="/mail" element={<Mail />} />
           <Route path="/mail/:with" element={<Mail />} />
         </Routes>
