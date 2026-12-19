@@ -55,3 +55,12 @@ def append(tab, rows):
     vals = [[str(r.get(c, "")) for c in h] for r in rows]
     if vals: call(f"/values/{urllib.parse.quote(tab)}!A1:append", "POST", {"values": vals},
                   valueInputOption="RAW", insertDataOption="INSERT_ROWS")
+
+
+def write(tab, header, rows):
+    """Replace a whole tab (creating it if needed) with a header row and dicts. Only for tabs a script owns."""
+    if tab not in tabs():
+        call(":batchUpdate", "POST", {"requests": [{"addSheet": {"properties": {"title": tab, "gridProperties": {"frozenRowCount": 1}}}}]})
+    call(f"/values/{urllib.parse.quote(tab)}:clear", "POST", {})
+    call(f"/values/{urllib.parse.quote(tab)}!A1", "PUT", {"values": [header] + [[str(r.get(c, "")) for c in header] for r in rows]},
+         valueInputOption="RAW")

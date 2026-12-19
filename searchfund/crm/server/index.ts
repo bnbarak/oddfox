@@ -1,3 +1,5 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import express from "express";
 import { createServer } from "vite";
 import { body, threads } from "./mail.ts";
@@ -21,6 +23,20 @@ app.patch("/api/firms", api(async (req) => {
   if (!EDITABLE.has(field)) throw new Error(`${field} is not editable here`);
   await setCell("Firms", "firm", firm, field, String(value ?? ""));
   return { ok: true };
+}));
+app.get("/api/queue", api(async (req) => (await readTab("Queue", req.query.fresh === "1")).rows));
+app.get("/api/senders", api(async () => (await readTab("Senders")).rows));
+app.patch("/api/senders", api(async (req) => {
+  const { address, daily_quota } = req.body as { address: string; daily_quota: string };
+  if (!/^\d{1,3}$/.test(String(daily_quota))) throw new Error("Quota must be a whole number");
+  await setCell("Senders", "address", address, "daily_quota", String(daily_quota));
+  return { ok: true };
+}));
+// Rebuilds the plan only. Scheduling in Resend stays a deliberate step: python3 scripts/week.py schedule --go
+app.post("/api/queue/plan", api(async () => {
+  const { stdout } = await promisify(execFile)("python3", ["scripts/week.py", "plan"], { cwd: new URL("..", import.meta.url).pathname });
+  await readTab("Queue", true);
+  return { ok: true, out: stdout };
 }));
 app.get("/api/mail", api(async (req) => threads(req.query.fresh === "1")));
 app.get("/api/mail/:kind/:id", api(async (req) => body(String(req.params.kind), String(req.params.id))));

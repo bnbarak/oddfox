@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { day, domain, label, saveFirm, STATUSES, useApi, type Row, type Thread } from "./api.ts";
+import { day, domain, etDay, etTime, label, STEP, saveFirm, STATUSES, useApi, type Row, type Thread } from "./api.ts";
 
 const FACTS: [string, string][] = [
   ["dol_plans_total", "Plans"], ["dol_401k", "401(k)"], ["dol_403b", "403(b)"], ["dol_db", "DB"],
@@ -27,6 +27,7 @@ export default function Firm() {
   const people = useApi<Row[]>("/api/people");
   const outreach = useApi<Row[]>("/api/outreach");
   const mail = useApi<Thread[]>("/api/mail");
+  const queue = useApi<Row[]>("/api/queue");
   const f = firms.data?.find((x) => x.firm === name);
   if (firms.error) return <p className="error">{firms.error}</p>;
   if (!firms.data) return <p className="muted">Loading…</p>;
@@ -36,6 +37,12 @@ export default function Firm() {
   const touches = (outreach.data ?? []).filter((o) => o.firm === name);
   const domains = new Set([domain(f.website), ...team.map((p) => domain(p.email))].filter(Boolean));
   const threads = (mail.data ?? []).filter((t) => domains.has(domain(t.with)));
+  const firstSent = touches.find((o) => o.channel === "email" && o.status.startsWith("sent"));
+  const steps = (queue.data ?? []).filter((q) => q.firm === name).sort((a, b) => +a.step - +b.step);
+  const seq = [
+    ...(firstSent ? [{ key: "sent", step: "1", status: firstSent.delivery || "sent", when: firstSent.date, sender: firstSent.sender, note: firstSent.subject }] : []),
+    ...steps.map((q) => ({ key: q.key, step: q.step, status: q.status, when: q.send_at ? `${etDay(q.send_at)} · ${etTime(q.send_at)}` : "", sender: q.sender, note: q.note || q.subject })),
+  ];
   const setStatus = async (status: string) => {
     firms.set(firms.data!.map((x) => (x.firm === name ? { ...x, status } : x)));
     await saveFirm(name, "status", status);
@@ -75,6 +82,15 @@ export default function Firm() {
               </div>
             </div>
           )) : <p className="muted">None yet</p>}
+          <h2>Email sequence</h2>
+          <div className="seq">
+            {seq.length ? seq.map((e) => (
+              <div key={e.key} className="row">
+                <span><strong>{STEP[+e.step]}</strong><span className={`tag ${e.status}`}>{e.status === "gmail" ? "reply from Gmail" : e.status}</span><span className="muted">{e.sender}</span></span>
+                <span className="muted" title={e.note}>{e.when}</span>
+              </div>
+            )) : <p className="muted">Not in the queue</p>}
+          </div>
           <h2>Activity</h2>
           {threads.map((t) => (
             <Link key={t.with} to={`/mail/${encodeURIComponent(t.with)}`} className="row">

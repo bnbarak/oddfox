@@ -39,3 +39,7 @@ export const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { 
 export const time = (iso: string) =>
   new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 export const firmPath = (name: string) => `/firms/${encodeURIComponent(name)}`;
+
+export const STEP = ["", "First email", "Follow-up 1", "Follow-up 2"];
+export const etDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" });
+export const etTime = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
